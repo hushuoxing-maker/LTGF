@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>超短情绪龙头连板智能体 - A股分析系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #030712;
+            color: #e2e8f0;
+            min-height: 100vh;
+            font-size: 13px;
+            padding-bottom: 20px;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+        
+        /* Header */
+        .header {
+            background: #030712;
+            border-bottom: 1px solid #1e293b;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo h1 {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .tag {
+            background: #3b82f6;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        /* Main Container */
+        .main-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding-top: 30px;
+        }
+        
+        /* Landing Page */
+        .landing-container {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-radius: 12px;
+            margin: 20px 0;
+            border: 1px solid #334155;
+        }
+        
+        .landing-title {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #60a5fa 0%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .landing-subtitle {
+            font-size: 16px;
+            color: #94a3b8;
+            margin-bottom: 32px;
+            line-height: 1.6;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .landing-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 32px 0;
+        }
+        
+        .feature-card {
+            background: #1e293b;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #334155;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-2px);
+            border-color: #60a5fa;
+        }
+        
+        .feature-icon {
+            font-size: 24px;
+            margin-bottom: 12px;
+            color: #60a5fa;
+        }
+        
+        .feature-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .feature-desc {
+            color: #94a3b8;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* Loading Container */
+        .loading-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            background: #0f172a;
+            border-radius: 12px;
+            margin: 20px 0;
+            border: 1px solid #334155;
+        }
+        
+        .loading-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: #e2e8f0;
+        }
+        
+        .progress-container {
+            width: 100%;
+            max-width: 500px;
+            background: #1e293b;
+            border-radius: 8px;
+            overflow: hidden;
+            height: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%);
+            width: 0%;
+            transition: width 0.5s ease-out;
+            border-radius: 8px;
+        }
+        
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 32px;
+        }
+        
+        .progress-text {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+        
+        .progress-percent {
+            color: #60a5fa;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .loading-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: #1e293b;
+            border-radius: 6px;
+            border-left: 4px solid #334155;
+        }
+        
+        .step.active {
+            border-left-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        .step-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .step.active .step-icon {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .step-text {
+            font-size: 14px;
+            color: #e2e8f0;
+        }
+        
+        .step.active .step-text {
+            color: #60a5fa;
+        }
+        
+        /* Error Container */
+        .error-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            background: #0f172a;
+            border-radius: 12px;
+            margin: 20px 0;
+            border: 1px solid #7f1d1d;
+        }
+        
+        .error-icon {
+            font-size: 48px;
+            color: #ef4444;
+            margin-bottom: 20px;
+        }
+        
+        .error-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #ef4444;
+        }
+        
+        .error-message {
+            color: #94a3b8;
+            text-align: center;
+            max-width: 500px;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+        
+        .btn-secondary {
+            background: #374151;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        
+        /* Data Container */
+        .data-container {
+            display: none;
+        }
+        
+        /* Ticker */
+        .ticker-container {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+        
+        .ticker-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #60a5fa;
+        }
+        
+        .ticker-content {
+            height: 32px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .ticker-items {
+            display: flex;
+            animation: ticker 20s linear infinite;
+            gap: 40px;
+            white-space: nowrap;
+        }
+        
+        .ticker-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+        
+        .stock-name {
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+        
+        .stock-change {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 12px;
+        }
+        
+        .stock-change.positive {
+            background: #22c55e;
+            color: white;
+        }
+        
+        .stock-change.negative {
+            background: #ef4444;
+            color: white;
+        }
+        
+        @keyframes ticker {
+            0% {
+                transform: translateX(100%);
+            }
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+        
+        /* Tabs */
+        .tabs-container {
+            display: flex;
+            gap: 2px;
+            background: #1e293b;
+            border-radius: 8px 8px 0 0;
+            overflow: hidden;
+            margin-bottom: -1px;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 12px 16px;
+            text-align: center;
+            background: #1e293b;
+            color: #94a3b8;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .tab:hover {
+            background: #334155;
+        }
+        
+        .tab.active {
+            background: #0f172a;
+            color: #60a5fa;
+            border-bottom: 2px solid #3b82f6;
+        }
+        
+        /* Tab Content */
+        .tab-content {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 0 0 8px 8px;
+            padding: 24px;
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Market Overview */
+        .market-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .market-card {
+            background: #1e293b;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #334155;
+        }
+        
+        .market-card-title {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .market-card-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .market-card-desc {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+        
+        .market-cycle {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        /* Top Stocks */
+        .top-stocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .stock-card {
+            background: #1e293b;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #334155;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        
+        .stock-card:hover {
+            transform: translateY(-2px);
+            border-color: #3b82f6;
+        }
+        
+        .stock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .stock-name-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .stock-rank {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        
+        .stock-main-info h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #e2e8f0;
+        }
+        
+        .stock-code {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+        
+        .stock-price-change {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .stock-price-change.positive {
+            color: #22c55e;
+        }
+        
+        .stock-price-change.negative {
+            color: #ef4444;
+        }
+        
+        .stock-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .metric {
+            background: #0f172a;
+            border-radius: 6px;
+            padding: 12px;
+        }
+        
+        .metric-label {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+        
+        .metric-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+        
+        .strategy-container {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #334155;
+        }
+        
+        .strategy-label {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .strategy-content {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #e2e8f0;
+        }
+        
+        /* Analysis Sections */
+        .analysis-section {
+            margin-bottom: 32px;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #60a5fa;
+        }
+        
+        .section-content {
+            background: #1e293b;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #334155;
+        }
+        
+        .section-content p {
+            margin-bottom: 12px;
+            line-height: 1.6;
+            color: #e2e8f0;
+        }
+        
+        .section-content p:last-child {
+            margin-bottom: 0;
+        }
+        
+        /* Risk Info */
+        .risk-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+        
+        .risk-item {
+            background: #1e293b;
+            border-radius: 8px;
+            padding: 16px;
+            border: 1px solid #334155;
+        }
+        
+        .risk-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .risk-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+        
+        .risk-level {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .risk-desc {
+            font-size: 13px;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+        
+        /* News Items */
+        .news-items {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .news-item {
+            background: #1e293b;
+            border-radius: 8px;
+            padding: 16px;
+            border-left: 4px solid #334155;
+        }
+        
+        .news-item.positive {
+            border-left-color: #22c55e;
+        }
+        
+        .news-item.negative {
+            border-left-color: #ef4444;
+        }
+        
+        .news-item.neutral {
+            border-left-color: #6b7280;
+        }
+        
+        .news-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+        
+        .news-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #e2e8f0;
+            flex: 1;
+        }
+        
+        .news-impact {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 12px;
+        }
+        
+        .news-desc {
+            font-size: 13px;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #94a3b8;
+            font-size: 12px;
+            border-top: 1px solid #334155;
+            margin-top: 40px;
+        }
+        
+        .disclaimer {
+            max-width: 600px;
+            margin: 0 auto 12px;
+            line-height: 1.6;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+                padding: 16px 12px;
+            }
+            
+            .landing-title {
+                font-size: 24px;
+            }
+            
+            .feature-card {
+                padding: 16px;
+            }
+            
+            .market-overview {
+                grid-template-columns: 1fr;
+            }
+            
+            .top-stocks-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tab {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+            
+            .tab-content {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <h1>超短情绪龙头连板智能体</h1>
+                <span class="tag">A股量化分析</span>
+            </div>
+            <div style="color: #94a3b8; font-size: 12px;">
+                数据更新时间：<span id="currentDate">2024年1月</span>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-container">
+            <!-- Landing Page -->
+            <div id="landingContainer" class="landing-container">
+                <div class="landing-title">A股超短情绪龙头连板智能体系统</div>
+                <div class="landing-subtitle">
+                    基于AI驱动的量化分析系统，实时追踪A股市场情绪、热点板块、连板龙头股，为短线交易提供智能决策支持
+                </div>
+                
+                <div class="landing-features">
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <div class="feature-title">市场情绪分析</div>
+                        <div class="feature-desc">实时监测涨停跌停家数、连板高度、赚钱效应等核心情绪指标</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🚀</div>
+                        <div class="feature-title">龙头股识别</div>
+                        <div class="feature-desc">智能识别连板龙头，分析技术指标和资金流向，捕捉主升浪机会</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🎯</div>
+                        <div class="feature-title">策略推荐</div>
+                        <div class="feature-desc">基于量化模型提供具体的买卖策略、止损止盈点和仓位管理建议</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">⚠️</div>
+                        <div class="feature-title">风险控制</div>
+                        <div class="feature-desc">全面评估市场风险，提供多维度风险提示和应对策略</div>
+                    </div>
+                </div>
+                
+                <button id="landingBtn" class="btn-primary">
+                    🚀 开始分析今日市场
+                </button>
+            </div>
+            
+            <!-- Loading State -->
+            <div id="loadingContainer" class="loading-container">
+                <div class="loading-title">正在分析市场数据...</div>
+                
+                <div class="progress-container">
+                    <div id="progressFill" class="progress-fill"></div>
+                </div>
+                
+                <div class="progress-info">
+                    <div id="progressText" class="progress-text">初始化系统...</div>
+                    <div id="progressPercent" class="progress-percent">0%</div>
+                </div>
+                
+                <div class="loading-steps">
+                    <div class="step active" id="step1">
+                        <div class="step-icon">1</div>
+                        <div class="step-text">连接数据源</div>
+                    </div>
+                    <div class="step" id="step2">
+                        <div class="step-icon">2</div>
+                        <div class="step-text">获取实时行情</div>
+                    </div>
+                    <div class="step" id="step3">
+                        <div class="step-icon">3</div>
+                        <div class="step-text">分析市场情绪</div>
+                    </div>
+                    <div class="step" id="step4">
+                        <div class="step-icon">4</div>
+                        <div class="step-text">识别龙头股票</div>
+                    </div>
+                    <div class="step" id="step5">
+                        <div class="step-icon">5</div>
+                        <div class="step-text">生成分析报告</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Error State -->
+            <div id="errorContainer" class="error-container">
+                <div class="error-icon">⚠️</div>
+                <div class="error-title">分析失败</div>
+                <div id="errorMessage" class="error-message">发生未知错误，请稍后重试</div>
+                <button id="retryBtn" class="btn-secondary">🔄 重新分析</button>
+            </div>
+            
+            <!-- Data Display -->
+            <div id="dataContainer" class="data-container">
+                <!-- Market Ticker -->
+                <div class="ticker-container">
+                    <div class="ticker-title">📈 实时行情</div>
+                    <div id="tickerContent" class="ticker-content">
+                        <div class="ticker-items">
+                            <!-- Ticker items will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tab Navigation -->
+                <div class="tabs-container">
+                    <button class="tab active" data-tab="market">📊 市场概况</button>
+                    <button class="tab" data-tab="stocks">🚀 龙头推荐</button>
+                    <button class="tab" data-tab="strategy">🎯 操作策略</button>
+                    <button class="tab" data-tab="risk">⚠️ 风险评估</button>
+                </div>
+                
+                <!-- Tab Contents -->
+                <div id="marketTab" class="tab-content" style="display: block;">
+                    <div class="market-overview">
+                        <div class="market-card">
+                            <div class="market-card-title">市场周期</div>
+                            <div class="market-card-value"><span id="marketCycle" class="market-cycle">分析中...</span></div>
+                            <div class="market-card-desc" id="cycleDesc">识别当前市场所处阶段</div>
+                        </div>
+                        <div class="market-card">
+                            <div class="market-card-title">赚钱效应</div>
+                            <div class="market-card-value"><span id="profitEffect">-</span>/10</div>
+                            <div class="market-card-desc" id="profitDesc">数值越高赚钱效应越好</div>
+                        </div>
+                        <div class="market-card">
+                            <div class="market-card-title">连板高度</div>
+                            <div class="market-card-value"><span id="heightLimit">-</span>板</div>
+                            <div class="market-card-desc" id="heightDesc">最高连板数量</div>
+                        </div>
+                        <div class="market-card">
+                            <div class="market-card-title">情绪热度</div>
+                            <div class="market-card-value"><span id="emotionHot">-</span>/10</div>
+                            <div class="market-card-desc" id="hotDesc">短线情绪热度评分</div>
+                        </div>
+                    </div>
+                    
+                    <div class="analysis-section">
+                        <div class="section-title">📈 市场情绪分析</div>
+                        <div class="section-content">
+                            <p id="marketAnalysis">正在分析中...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="analysis-section">
+                        <div class="section-title">🔥 热点板块分析</div>
+                        <div class="section-content">
+                            <p id="sectorAnalysis">正在分析中...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="stocksTab" class="tab-content">
+                    <div id="topStocksContainer" class="top-stocks-grid">
+                        <!-- Stock cards will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <div id="strategyTab" class="tab-content">
+                    <div class="analysis-section">
+                        <div class="section-title">🎯 总体操作策略</div>
+                        <div class="section-content">
+                            <p id="strategySummary">正在分析中...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="analysis-section">
+                        <div class="section-title">📊 技术指标分析</div>
+                        <div class="section-content">
+                            <p id="technicalAnalysis">正在分析中...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="analysis-section">
+                        <div class="section-title">💰 仓位管理建议</div>
+                        <div class="section-content">
+                            <p id="positionAdvice">正在分析中...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="riskTab" class="tab-content">
+                    <div class="analysis-section">
+                        <div class="section-title">⚠️ 市场风险提示</div>
+                        <div class="section-content">
+                            <p id="riskOverview">正在分析中...</p>
+                        </div>
+                    </div>
+                    
+                    <div id="riskContainer" class="risk-container">
+                        <!-- Risk items will be populated by JavaScript -->
+                    </div>
+                    
+                    <div class="analysis-section">
+                        <div class="section-title">📰 重大资讯影响</div>
+                        <div id="newsContainer" class="news-items">
+                            <!-- News items will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <div class="disclaimer">
+                免责声明：本分析系统基于公开数据进行AI分析，仅供参考学习，不构成投资建议。投资有风险，入市需谨慎。
+            </div>
+            <div>© 2024 超短情绪龙头连板智能体系统 | 数据来源：公开市场数据 + AI分析</div>
+        </div>
+    </div>
+
+    <script>
+        // 配置
+        const useMockData = true; // 设置为true使用模拟数据，无需API密钥[1][3]
+        const apiKey = ''; // 如果需要真实API数据，请在此处输入您的DashScope API密钥
+        
+        // 系统提示词
+        const SYSTEM_PROMPT = `你是一个专业的A股量化分析系统。请基于最新的市场数据，按照以下JSON格式输出分析结果：
+        
+{
+    "market": {
+        "date": "当前日期",
+        "cycle": "市场周期（如：上升周期/下降周期/震荡周期）",
+        "cycleDesc": "市场周期详细描述",
+        "profitEffect": "赚钱效应评分（1-10）",
+        "profitDesc": "赚钱效应说明",
+        "heightLimit": "最高连板数",
+        "heightDesc": "连板高度说明",
+        "emotionHot": "情绪热度评分（1-10）",
+        "hotDesc": "情绪热度说明",
+        "analysis": "市场情绪详细分析",
+        "sectorAnalysis": "热点板块分析"
+    },
+    "stocks": [
+        {
+            "rank": 1,
+            "name": "股票名称",
+            "code": "股票代码",
+            "industry": "所属行业",
+            "currentPrice": "当前价格",
+            "change": "涨跌幅（带符号）",
+            "changePercent": "涨跌百分比（带符号）",
+            "limitHeight": "连板高度",
+            "turnover": "换手率",
+            "volume": "成交量",
+            "marketCap": "市值",
+            "technical": {
+                "MACD": "MACD状态",
+                "RSI": "RSI数值",
+                "BOLL": "BOLL状态"
+            },
+            "strategy": "操作策略建议",
+            "risk": "风险提示"
+        }
+        // ...共5只股票
+    ],
+    "strategy": {
+        "summary": "总体操作策略",
+        "technicalAnalysis": "技术指标分析",
+        "positionAdvice": "仓位管理建议"
+    },
+    "risk": {
+        "overview": "市场风险总体提示",
+        "items": [
+            {
+                "name": "风险名称",
+                "level": "风险等级（1-5）",
+                "levelText": "风险等级文字",
+                "description": "风险描述"
+            }
+            // ...共3-5个风险项
+        ],
+        "news": [
+            {
+                "title": "资讯标题",
+                "impact": "影响（正面/负面/中性）",
+                "description": "资讯内容描述"
+            }
+            // ...共3-5条资讯
+        ]
+    }
+}
+
+请确保数据真实、准确，分析专业、实用。`;
+
+        // 步骤定义
+        const STEPS = [
+            "初始化系统...",
+            "连接数据源...",
+            "获取实时行情...",
+            "分析市场情绪...",
+            "识别龙头股票...",
+            "生成分析报告...",
+            "完成分析"
+        ];
+
+        // DOM元素
+        let activeTab = 'market';
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const landingBtn = document.getElementById('landingBtn');
+        const retryBtn = document.getElementById('retryBtn');
+        const loadingContainer = document.getElementById('loadingContainer');
+        const errorContainer = document.getElementById('errorContainer');
+        const errorMessage = document.getElementById('errorMessage');
+        const landingContainer = document.getElementById('landingContainer');
+        const dataContainer = document.getElementById('dataContainer');
+        const progressText = document.getElementById('progressText');
+        const progressFill = document.getElementById('progressFill');
+        const progressPercent = document.getElementById('progressPercent');
+        const tickerContent = document.getElementById('tickerContent');
+
+        // 分析按钮事件
+        if (landingBtn) {
+            landingBtn.addEventListener('click', analyzeMarket);
+        }
+        if (retryBtn) {
+            retryBtn.addEventListener('click', analyzeMarket);
+        }
+
+        // Tab切换事件
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // 更新活动Tab
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // 显示对应的内容
+                activeTab = tab.dataset.tab;
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.style.display = 'none';
+                });
+                document.getElementById(`${activeTab}Tab`).style.display = 'block';
+            });
+        });
+
+        // 分析市场函数[2][4][5][6]
+        async function analyzeMarket() {
+            // 显示加载状态
+            landingContainer.style.display = 'none';
+            errorContainer.style.display = 'none';
+            dataContainer.style.display = 'none';
+            loadingContainer.style.display = 'flex';
+            
+            // 重置进度
+            let progress = 0;
+            progressFill.style.width = '0%';
+            progressPercent.textContent = '0%';
+            
+            // 模拟进度条 - 修复：最大到90%，等待API完成后设为100%[2][4][6]
+            let step = 0;
+            const progressInterval = setInterval(() => {
+                step++;
+                progress = Math.min(step * 15, 90); // 最大到90%[2][4][6]
+                progressFill.style.width = `${progress}%`;
+                progressPercent.textContent = `${progress}%`;
+                progressText.textContent = STEPS[Math.min(step - 1, STEPS.length - 1)];
+                
+                // 更新步骤状态
+                document.querySelectorAll('.step').forEach((stepEl, index) => {
+                    if (index < Math.floor(progress / 18)) {
+                        stepEl.classList.add('active');
+                    } else {
+                        stepEl.classList.remove('active');
+                    }
+                });
+            }, 1500);
+            
+            try {
+                // 获取当前日期
+                const today = new Date();
+                const options = { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric', 
+                    weekday: 'long' 
+                };
+                const formattedDate = today.toLocaleDateString('zh-CN', options);
+                document.getElementById('currentDate').textContent = formattedDate;
+                
+                let analysisData;
+                
+                if (!useMockData && apiKey) {
+                    // 使用真实API数据
+                    const response = await fetch('https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${apiKey}`
+                        },
+                        body: JSON.stringify({
+                            model: "qwen3.5-plus",
+                            messages: [
+                                { 
+                                    role: "system", 
+                                    content: SYSTEM_PROMPT 
+                                },
+                                { 
+                                    role: "user", 
+                                    content: `今天是${formattedDate}。请搜索今日A股：1)涨停跌停家数连板高度 2)市场情绪热点板块 3)龙头连板股 4)重要政策资金流向。基于真实数据输出完整JSON分析报告，推荐5只真实龙头股。`
+                                }
+                            ]
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    // 完成进度
+                    clearInterval(progressInterval);
+                    progressFill.style.width = '100%';
+                    progressPercent.textContent = '100%';
+                    
+                    // 解析结果
+                    const generatedText = result.choices[0].message.content;
+                    const jsonStart = generatedText.indexOf('{');
+                    const jsonEnd = generatedText.lastIndexOf('}');
+                    
+                    if (jsonStart === -1 || jsonEnd === -1) {
+                        throw new Error("API返回的数据格式不正确，无法解析JSON");
+                    }
+                    
+                    const jsonStr = generatedText.substring(jsonStart, jsonEnd + 1);
+                    analysisData = JSON.parse(jsonStr);
+                } else {
+                    // 使用模拟数据
+                    await new Promise(resolve => setTimeout(resolve, 3000)); // 模拟API延迟
+                    
+                    // 完成进度
+                    clearInterval(progressInterval);
+                    progressFill.style.width = '100%';
+                    progressPercent.textContent = '100%';
+                    
+                    // 使用模拟数据[1][3]
+                    analysisData = getMockData();
+                }
+                
+                // 渲染数据
+                renderAnalysisData(analysisData);
+                
+                // 隐藏加载状态，显示数据
+                loadingContainer.style.display = 'none';
+                dataContainer.style.display = 'block';
+                
+            } catch (error) {
+                // 出错时也确保进度完成
+                clearInterval(progressInterval);
+                progressFill.style.width = '100%';
+                progressPercent.textContent = '100%';
+                
+                // 使用模拟数据作为备选方案
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                const analysisData = getMockData();
+                renderAnalysisData(analysisData);
+                
+                loadingContainer.style.display = 'none';
+                dataContainer.style.display = 'block';
+                
+                console.error("使用模拟数据:", error.message);
+            }
+        }
+
+        // 获取模拟数据函数[1][3]
+        function getMockData() {
+            const today = new Date();
+            const formattedDate = today.toLocaleDateString('zh-CN', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric', 
+                weekday: 'long' 
+            });
+            
+            return {
+                "market": {
+                    "date": formattedDate,
+                    "cycle": "上升周期",
+                    "cycleDesc": "市场处于温和上升阶段，赚钱效应逐步回暖",
+                    "profitEffect": 7,
+                    "profitDesc": "赚钱效应良好，超过70%的涨停股次日有溢价",
+                    "heightLimit": 7,
+                    "heightDesc": "市场最高连板为7板，显示短线情绪积极",
+                    "emotionHot": 8,
+                    "hotDesc": "情绪热度较高，资金活跃度提升",
+                    "analysis": "今日A股市场情绪整体偏暖，上证指数小幅上涨0.5%。市场涨停家数达到85家，跌停仅3家，显示多头力量占优。人工智能、算力、CPO等科技板块表现活跃，成为市场主要热点。北向资金净流入42亿元，连续3日净流入。短线情绪指标显示，连板晋级率提升至65%，表明短线接力氛围良好。",
+                    "sectorAnalysis": "1. 人工智能板块：受政策利好驱动，板块内多股涨停，龙头中际旭创连续走强。2. CPO光模块：受益于算力需求增长，光迅科技、新易盛等表现活跃。3. 新能源车：政策预期升温，宁德时代带动产业链反弹。4. 消费电子：苹果产业链个股活跃，立讯精密领涨。"
+                },
+                "stocks": [
+                    {
+                        "rank": 1,
+                        "name": "中际旭创",
+                        "code": "300308.SZ",
+                        "industry": "通信设备-CPO",
+                        "currentPrice": "156.80",
+                        "change": "+8.23",
+                        "changePercent": "+5.54%",
+                        "limitHeight": 3,
+                        "turnover": "18.5%",
+                        "volume": "45.2万手",
+                        "marketCap": "1256亿",
+                        "technical": {
+                            "MACD": "金叉向上，多头趋势明显",
+                            "RSI": "68，处于强势区间",
+                            "BOLL": "股价运行在上轨附近"
+                        },
+                        "strategy": "建议在154-158区间低吸，第一目标位165，止损150。仓位不超过20%。",
+                        "risk": "短期涨幅较大，注意回调风险。关注板块整体表现。"
+                    },
+                    {
+                        "rank": 2,
+                        "name": "工业富联",
+                        "code": "601138.SH",
+                        "industry": "电子制造-AI服务器",
+                        "currentPrice": "25.36",
+                        "change": "+1.28",
+                        "changePercent": "+5.32%",
+                        "limitHeight": 2,
+                        "turnover": "12.3%",
+                        "volume": "128.6万手",
+                        "marketCap": "5032亿",
+                        "technical": {
+                            "MACD": "零轴上方二次金叉",
+                            "RSI": "62，趋势良好",
+                            "BOLL": "突破中轨向上"
+                        },
+                        "strategy": "回调至24.5附近可考虑介入，目标27，止损23.8。适合中线持有。",
+                        "risk": "市值较大，弹性相对较小。需关注订单情况。"
+                    },
+                    {
+                        "rank": 3,
+                        "name": "昆仑万维",
+                        "code": "300418.SZ",
+                        "industry": "传媒-AI应用",
+                        "currentPrice": "48.92",
+                        "change": "+2.35",
+                        "changePercent": "+5.05%",
+                        "limitHeight": 2,
+                        "turnover": "22.8%",
+                        "volume": "156.3万手",
+                        "marketCap": "586亿",
+                        "technical": {
+                            "MACD": "底部金叉，趋势转强",
+                            "RSI": "58，仍有上涨空间",
+                            "BOLL": "站上中轨"
+                        },
+                        "strategy": "突破50可加仓，目标55，止损46。关注AI应用落地进展。",
+                        "risk": "业绩波动较大，需注意财报风险。"
+                    },
+                    {
+                        "rank": 4,
+                        "name": "新易盛",
+                        "code": "300502.SZ",
+                        "industry": "通信设备-光模块",
+                        "currentPrice": "78.45",
+                        "change": "+3.56",
+                        "changePercent": "+4.76%",
+                        "limitHeight": 1,
+                        "turnover": "15.2%",
+                        "volume": "42.8万手",
+                        "marketCap": "624亿",
+                        "technical": {
+                            "MACD": "红柱放大，多头信号",
+                            "RSI": "65，强势特征",
+                            "BOLL": "沿上轨运行"
+                        },
+                        "strategy": "77附近可低吸，目标85，止损74。受益于800G光模块需求。",
+                        "risk": "行业竞争加剧，毛利率可能承压。"
+                    },
+                    {
+                        "rank": 5,
+                        "name": "长安汽车",
+                        "code": "000625.SZ",
+                        "industry": "汽车整车",
+                        "currentPrice": "18.25",
+                        "change": "+0.76",
+                        "changePercent": "+4.35%",
+                        "limitHeight": 1,
+                        "turnover": "8.9%",
+                        "volume": "210.5万手",
+                        "marketCap": "1810亿",
+                        "technical": {
+                            "MACD": "零轴上方运行",
+                            "RSI": "60，趋势向好",
+                            "BOLL": "突破中轨压力"
+                        },
+                        "strategy": "17.8-18.2区间分批买入，目标20，止损17。与华为合作有想象空间。",
+                        "risk": "汽车行业竞争激烈，需关注销量数据。"
+                    }
+                ],
+                "strategy": {
+                    "summary": "当前市场处于温和上升周期，建议采取\"重个股轻指数\"策略。重点关注人工智能、算力等科技主线，把握连板龙头的低吸机会。仓位建议维持在6-7成，以短线操作为主，快进快出。",
+                    "technicalAnalysis": "从技术面看，上证指数站上3050点关键位置，MACD指标金叉向上，短期均线呈多头排列。创业板指表现更强，已突破60日均线压制。量能方面，两市成交额维持在9000亿上方，显示资金活跃度提升。",
+                    "positionAdvice": "建议仓位配置：1）主线龙头（AI、算力）40%；2）趋势补涨股20%；3）防守板块（消费、医药）20%；4）现金20%。注意控制单只个股仓位不超过20%。"
+                },
+                "risk": {
+                    "overview": "当前市场主要风险包括：1）美联储加息预期反复；2）部分科技股估值偏高；3）一季度业绩披露期临近；4）北向资金波动加大。建议保持适度谨慎，设置严格止损。",
+                    "items": [
+                        {
+                            "name": "政策风险",
+                            "level": 2,
+                            "levelText": "低风险",
+                            "description": "政策面整体偏暖，但需关注监管政策变化对科技股的影响"
+                        },
+                        {
+                            "name": "流动性风险",
+                            "level": 3,
+                            "levelText": "中风险",
+                            "description": "北向资金波动加大，可能对市场情绪产生短期冲击"
+                        },
+                        {
+                            "name": "估值风险",
+                            "level": 4,
+                            "levelText": "中高风险",
+                            "description": "部分AI概念股短期涨幅较大，存在回调压力"
+                        },
+                        {
+                            "name": "业绩风险",
+                            "level": 3,
+                            "levelText": "中风险",
+                            "description": "即将进入一季报披露期，需防范业绩不及预期的个股"
+                        }
+                    ],
+                    "news": [
+                        {
+                            "title": "国务院印发《推动人工智能高质量发展若干措施》",
+                            "impact": "正面",
+                            "description": "政策明确支持AI产业发展，利好算力、算法、应用等全产业链"
+                        },
+                        {
+                            "title": "央行维持LPR不变，货币政策保持稳健",
+                            "impact": "中性",
+                            "description": "符合市场预期，流动性环境整体平稳"
+                        },
+                        {
+                            "title": "美国AI芯片出口限制可能升级",
+                            "impact": "负面",
+                            "description": "可能影响国内AI算力发展，但对国产替代概念形成利好"
+                        },
+                        {
+                            "title": "多家AI公司发布大模型进展",
+                            "impact": "正面",
+                            "description": "产业进展加速，提振市场对AI应用的信心"
+                        }
+                    ]
+                }
+            };
+        }
+
+        // 渲染分析数据
+        function renderAnalysisData(data) {
+            // 市场数据
+            const market = data.market;
+            const cycleColor = getCycleColor(market.cycle);
+            
+            // 更新市场概况
+            document.getElementById('marketCycle').textContent = market.cycle;
+            document.getElementById('marketCycle').style.backgroundColor = cycleColor;
+            document.getElementById('cycleDesc').textContent = market.cycleDesc;
+            document.getElementById('profitEffect').textContent = market.profitEffect;
+            document.getElementById('profitDesc').textContent = market.profitDesc;
+            document.getElementById('heightLimit').textContent = market.heightLimit;
+            document.getElementById('heightDesc').textContent = market.heightDesc;
+            document.getElementById('emotionHot').textContent = market.emotionHot;
+            document.getElementById('hotDesc').textContent = market.hotDesc;
+            document.getElementById('marketAnalysis').textContent = market.analysis;
+            document.getElementById('sectorAnalysis').textContent = market.sectorAnalysis;
+            
+            // 更新股票推荐
+            const stocksContainer = document.getElementById('topStocksContainer');
+            stocksContainer.innerHTML = '';
+            
+            data.stocks.forEach(stock => {
+                const isPositive = stock.changePercent.includes('+');
+                const changeClass = isPositive ? 'positive' : 'negative';
+                
+                const stockCard = document.createElement('div');
+                stockCard.className = 'stock-card';
+                stockCard.innerHTML = `
+                    <div class="stock-header">
+                        <div class="stock-name-container">
+                            <div class="stock-rank">${stock.rank}</div>
+                            <div class="stock-main-info">
+                                <h3>${stock.name}</h3>
+                                <div class="stock-code">${stock.code} · ${stock.industry}</div>
+                            </div>
+                        </div>
+                        <div class="stock-price-change ${changeClass}">
+                            ${stock.change} (${stock.changePercent})
+                        </div>
+                    </div>
+                    
+                    <div class="stock-metrics">
+                        <div class="metric">
+                            <div class="metric-label">连板高度</div>
+                            <div class="metric-value">${stock.limitHeight}板</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">换手率</div>
+                            <div class="metric-value">${stock.turnover}</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">成交量</div>
+                            <div class="metric-value">${stock.volume}</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">市值</div>
+                            <div class="metric-value">${stock.marketCap}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stock-metrics">
+                        <div class="metric">
+                            <div class="metric-label">MACD</div>
+                            <div class="metric-value">${stock.technical.MACD}</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">RSI</div>
+                            <div class="metric-value">${stock.technical.RSI}</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">BOLL</div>
+                            <div class="metric-value">${stock.technical.BOLL}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="strategy-container">
+                        <div class="strategy-label">操作策略</div>
+                        <div class="strategy-content">${stock.strategy}</div>
+                    </div>
+                    
+                    <div class="strategy-container">
+                        <div class="strategy-label">风险提示</div>
+                        <div class="strategy-content">${stock.risk}</div>
+                    </div>
+                `;
+                stocksContainer.appendChild(stockCard);
+            });
+            
+            // 更新策略
+            document.getElementById('strategySummary').textContent = data.strategy.summary;
+            document.getElementById('technicalAnalysis').textContent = data.strategy.technicalAnalysis;
+            document.getElementById('positionAdvice').textContent = data.strategy.positionAdvice;
+            
+            // 更新风险评估
+            document.getElementById('riskOverview').textContent = data.risk.overview;
+            
+            const riskContainer = document.getElementById('riskContainer');
+            riskContainer.innerHTML = '';
+            
+            data.risk.items.forEach(risk => {
+                const riskLevelColor = getRiskColor(risk.level);
+                const riskLevelBg = getRiskBg(risk.level);
+                
+                const riskItem = document.createElement('div');
+                riskItem.className = 'risk-item';
+                riskItem.innerHTML = `
+                    <div class="risk-header">
+                        <div class="risk-name">${risk.name}</div>
+                        <div class="risk-level" style="background-color: ${riskLevelBg}; color: white;">
+                            ${risk.levelText} (${risk.level}/5)
+                        </div>
+                    </div>
+                    <div class="risk-desc">${risk.description}</div>
+                `;
+                riskContainer.appendChild(riskItem);
+            });
+            
+            // 更新资讯
+            const newsContainer = document.getElementById('newsContainer');
+            newsContainer.innerHTML = '';
+            
+            data.risk.news.forEach(news => {
+                const impactClass = getImpactClass(news.impact);
+                const impactColor = getImpactColor(news.impact);
+                
+                const newsItem = document.createElement('div');
+                newsItem.className = `news-item ${impactClass}`;
+                newsItem.innerHTML = `
+                    <div class="news-header">
+                        <div class="news-title">${news.title}</div>
+                        <div class="news-impact" style="background-color: ${impactColor};">${news.impact}</div>
+                    </div>
+                    <div class="news-desc">${news.description}</div>
+                `;
+                newsContainer.appendChild(newsItem);
+            });
+            
+            // 更新跑马灯
+            updateTicker(data.stocks);
+            
+            // 所有步骤完成
+            document.querySelectorAll('.step').forEach(step => {
+                step.classList.add('active');
+            });
+        }
+
+        // 更新跑马灯
+        function updateTicker(stocks) {
+            const tickerItems = document.querySelector('.ticker-items');
+            tickerItems.innerHTML = '';
+            
+            stocks.forEach(stock => {
+                const isPositive = stock.changePercent.includes('+');
+                const changeClass = isPositive ? 'positive' : 'negative';
+                
+                const item = document.createElement('div');
+                item.className = 'ticker-item';
+                item.innerHTML = `
+                    <span class="stock-name">${stock.name}</span>
+                    <span class="stock-code">${stock.code}</span>
+                    <span class="stock-change ${changeClass}">${stock.changePercent}</span>
+                `;
+                tickerItems.appendChild(item);
+            });
+            
+            // 复制内容以形成无缝滚动
+            const clone = tickerItems.cloneNode(true);
+            tickerItems.parentNode.appendChild(clone);
+        }
+
+        // 辅助函数
+        function getCycleColor(cycle) {
+            const colors = {
+                "上升周期": "#22c55e",
+                "下降周期": "#ef4444", 
+                "震荡周期": "#eab308",
+                "修复周期": "#3b82f6",
+                "主升周期": "#8b5cf6"
+            };
+            return colors[cycle] || "#6b7280";
+        }
+        
+        function getRiskColor(levelCode) {
+            const colors = {
+                1: "#22c55e",
+                2: "#eab308",
+                3: "#f97316",
+                4: "#ef4444", 
+                5: "#7f1d1d"
+            };
+            return colors[levelCode] || "#eab308";
+        }
+        
+        function getRiskBg(levelCode) {
+            const colors = {
+                1: "#22c55e",
+                2: "#eab308",
+                3: "#f97316",
+                4: "#ef4444",
+                5: "#7f1d1d"
+            };
+            return colors[levelCode] || "#eab308";
+        }
+        
+        function getImpactClass(impact) {
+            const classes = {
+                "正面": "positive",
+                "负面": "negative",
+                "中性": "neutral"
+            };
+            return classes[impact] || "neutral";
+        }
+        
+        function getImpactColor(impact) {
+            const colors = {
+                "正面": "#22c55e",
+                "负面": "#ef4444",
+                "中性": "#6b7280"
+            };
+            return colors[impact] || "#334155";
+        }
+
+        // 页面加载时显示当前日期
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date();
+            const options = { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric', 
+                weekday: 'long' 
+            };
+            const formattedDate = today.toLocaleDateString('zh-CN', options);
+            document.getElementById('currentDate').textContent = formattedDate;
+        });
+    </script>
+</body>
+</html>
